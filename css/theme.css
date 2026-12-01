@@ -1,0 +1,62 @@
+/* ===== Colours: yahan se poori website ka theme badalta hai ===== */
+:root {
+  --bg: #ece1cc;          /* beige */
+  --surface: #f9f3e5;     /* cream */
+  --surface-2: #e2d3b6;
+  --text: #15130f;        /* black */
+  --muted: #564d3e;
+  --line: rgba(21, 19, 15, .15);
+  --accent: #2148b0;      /* blue */
+  --on-accent: #fbf6ea;
+  --band: #15130f;        /* footer */
+  --on-band: #f6eedc;
+  --danger: #a52a1f;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #202a22;          /* deep sage */
+  --surface: #2a362c;
+  --surface-2: #37463a;
+  --text: #f3ecd9;        /* cream */
+  --muted: #bfc7ae;
+  --line: rgba(243, 236, 217, .15);
+  --accent: #abc49b;      /* sage green */
+  --on-accent: #19211a;
+  --band: #161d17;
+  --on-band: #f3ecd9;
+  --danger: #ffab9e;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; padding: 0 }
+[hidden] { display: none !important }
+body {
+  background: var(--bg); color: var(--text);
+  font: 16px/1.65 "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased; transition: background-color .3s, color .3s;
+}
+h1, h2, h3, .display {
+  font-family: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+  line-height: 1.08; letter-spacing: -.02em; overflow-wrap: anywhere;
+}
+a { color: inherit; text-decoration: none }
+img { max-width: 100%; display: block }
+button, input, textarea, select { font: inherit; color: inherit }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  padding: .72rem 1.35rem; border-radius: 999px; border: 1.5px solid var(--text);
+  background: transparent; color: var(--text); font-weight: 600; font-size: .95rem; line-height: 1.2;
+  cursor: pointer; transition: transform .2s, background-color .2s, border-color .2s;
+}
+.btn:hover { transform: translateY(-2px) }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent) }
+.btn.sm { padding: .45rem 1rem; font-size: .86rem }
+.btn.danger { border-color: var(--danger); color: var(--danger) }
+.btn:disabled { opacity: .45; cursor: default; transform: none }
+.icon-btn {
+  width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--surface); display: grid; place-items: center; cursor: pointer;
+}
+.icon-btn:hover { border-color: var(--accent); color: var(--accent) }
+.icon-btn svg { width: 19px; height: 19px }
+:root[data-theme="dark"] .i-moon, :root:not([data-theme="dark"]) .i-sun { display: none }
