@@ -163,7 +163,7 @@
         if (file.size > 12 * MB) throw new Error("File is too big (max 5 MB).");
         file = await shrink(file, 1600);
         if (file.size > 5 * MB) throw new Error("File is bigger than 5 MB. Please use a smaller file.");
-        const path = `${folder}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        const path = `${folder}/${crypto.randomUUID()}.${(file.name.split(".").pop() || "bin").replace(/[^a-zA-Z0-9]/g, "").slice(0, 5).toLowerCase()}`;
         await admin(`/storage/v1/object/media/${path}`, { method: "POST", raw: file, headers: { "Content-Type": file.type } });
         return `${BASE}/storage/v1/object/public/media/${path}`;
       },
