@@ -22,22 +22,25 @@
     node: "nodejs", "vue": "vuejs", "reactjs": "react", "expressjs": "express", tailwind: "tailwindcss",
     postgres: "postgresql", aws: "amazonwebservices", "vscode": "vscode", "visualstudiocode": "vscode",
     "scikit-learn": "scikitlearn", sklearn: "scikitlearn", "reactnative": "react", golang: "go",
+    jupyternotebook: "jupyter", "jupyterlab": "jupyter", ".net": "dotnet", springboot: "spring", gcp: "googlecloud",
+    googlecolab: "googlecolab", mongo: "mongodb", "shell": "bash", "restapi": "", seaborn: "",
   };
   const logoUrls = (name, custom) => {
     const raw = String(name || "").trim().toLowerCase().replace(/\s+/g, "");
     const noDot = raw.replace(/\./g, "");
-    const slug = LOGO_ALIAS[raw] || LOGO_ALIAS[noDot] || noDot.replace(/[^a-z0-9]/g, "");
+    const slug = LOGO_ALIAS[raw] ?? LOGO_ALIAS[noDot] ?? noDot.replace(/[^a-z0-9]/g, "");
     const base = "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons";
     const list = safeUrl(custom) ? [custom] : [];
     if (slug) ["original", "plain", "original-wordmark"].forEach((v) => list.push(`${base}/${slug}/${slug}-${v}.svg`));
     return list;
   };
-  // tries each logo URL in turn, falls back to the first letter
-  const loadLogo = (img, name, custom) => {
+  // tries each logo URL in turn; if none works, runs onFail or shows the first letter
+  const loadLogo = (img, name, custom, onFail) => {
     const urls = logoUrls(name, custom);
     let i = 0;
     const next = () => {
       if (i < urls.length) { img.src = urls[i++]; return; }
+      if (onFail) { onFail(); return; }
       const b = document.createElement("b");
       b.textContent = String(name || "?").trim().charAt(0).toUpperCase();
       img.replaceWith(b);
