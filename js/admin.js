@@ -42,10 +42,11 @@
       ]],
     ] },
     settings: { label: "Settings", note: "", groups: [["", [
-      f("default_theme", "Theme for first-time visitors", "select", { options: [["light", "Light (beige and blue)"], ["dark", "Dark (sage and cream)"]] }),
+      f("default_theme", "Theme for first-time visitors", "select", { options: [["light", "Light (beige and blue)"], ["dark", "Dark (black and green)"]] }),
       f("show_particles", "Moving dots in the background", "toggle", { def: true }),
       f("site_title", "Browser tab title", "text", { placeholder: "Your name | Portfolio" }),
       f("site_description", "Search description", "textarea", { rows: 2 }),
+      f("footer_title", "Footer heading", "text", { placeholder: "Let’s work together" }),
       f("footer_note", "Footer line (optional)"),
     ]]] },
   };
@@ -53,7 +54,7 @@
   const LISTS = {
     project: { label: "Projects", one: "project", note: "Featured projects always show first.", fields: [
       f("title", "Project name", "text", { req: true }), f("description", "Description", "textarea"),
-      f("tech", "Tools used (separate with commas)", "tags"), image("image_url", "Cover image or screenshot", "projects"),
+      f("tech", "Tools used (separate with commas)", "tags", { hint: "Logos for common tools appear automatically. Example: Python, Pandas, NumPy" }), image("image_url", "Cover image or screenshot", "projects"),
       f("live_url", "Live website link", "url"), f("github_url", "Code link (GitHub)", "url"),
       f("video_url", "Demo video link (YouTube or Vimeo)", "url"), f("featured", "Featured", "toggle"),
     ] },
