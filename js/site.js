@@ -95,6 +95,14 @@
     const form = s.show_form !== false;
     $("contactForm").hidden = !form; $("contactBox").classList.toggle("solo", !form);
 
+    $("footTitle").textContent = text(s.footer_title) || "Let’s work together";
+    $("footName").textContent = name || "Portfolio";
+    const role = String(s.roles || "").split(/\n|\|/).map(text).filter(Boolean).join(", ");
+    $("footRole").textContent = role; $("footRole").hidden = !role;
+    const mail = text(s.email);
+    $("footMail").textContent = mail; $("footMail").href = `mailto:${mail}`; $("footMail").hidden = !mail;
+    $("footSocials").innerHTML = $("socials").innerHTML;
+    $("footConnect").hidden = !mail && !$("footSocials").innerHTML;
     $("footBig").textContent = name; $("footBig").hidden = !name;
     $("footLine").textContent = [`© ${new Date().getFullYear()}${name ? " " + name : ""}`, text(s.footer_note)].filter(Boolean).join(". ");
   }
@@ -109,6 +117,8 @@
       if (shown) nav.push(`<a href="#${key}">${def.nav}</a>`);
     });
     $("links").innerHTML = nav.join("");
+    $("footLinks").innerHTML = nav.map((a) => `<li>${a}</li>`).join("");
+    $("footCta").hidden = s.show_contact === false;
     $("ctaProjects").hidden = s.show_projects === false;
     $("ctaContact").hidden = s.show_contact === false;
   }
@@ -134,18 +144,33 @@
     } catch (e) { /* not a url */ }
     return "";
   }
-  function renderProjects(list) {
+  // "Smart-data-pipeline" (a repository name) is shown as "Smart data pipeline"
+  const niceTitle = (t) => (!/\s/.test(text(t)) && (text(t).match(/[-_]/g) || []).length > 1 ? text(t).replace(/[-_]+/g, " ") : text(t));
+  function renderProjects(list, skills) {
     const sorted = [...list].sort((a, b) => Boolean(b.data.featured) - Boolean(a.data.featured));
-    $("projectsList").innerHTML = sorted.length ? sorted.map(({ data: p }) => {
-      const img = safeUrl(p.image_url), vid = safeUrl(p.video_url);
-      const initials = text(p.title).split(/\s+/).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join("");
+    // a logo uploaded for a skill is reused for the same technology
+    const own = new Map(skills.map((k) => [text(k.data.title).toLowerCase(), k.data.logo_url]));
+    const box = $("projectsList");
+    box.innerHTML = sorted.length ? sorted.map(({ data: p }) => {
+      const img = safeUrl(p.image_url), vid = safeUrl(p.video_url), title = niceTitle(p.title);
+      const initials = title.split(/\s+/).filter((w) => !/^(and|of|for|the|in|a)$/i.test(w)).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join("");
       const video = !vid ? "" : embedUrl(vid) ? `<button type="button" data-video="${esc(vid)}">Watch demo</button>` : ext(vid, "Watch demo");
       const links = ext(p.live_url, "Visit site") + ext(p.github_url, "View code") + video;
-      const tech = (p.tech || []).map((t) => `<li>${esc(t)}</li>`).join("");
-      return `<article class="card project rv"><div class="thumb">${img ? `<img src="${esc(img)}" alt="${esc(p.title)} screenshot" loading="lazy">` : `<b class="display">${esc(initials)}</b>`}</div>
-        <div class="body">${p.featured ? '<span class="badge">Featured</span>' : ""}<h3>${esc(p.title)}</h3>${p.description ? `<p>${esc(p.description)}</p>` : ""}
+      const tech = (p.tech || []).map((t) => `<li><span class="ic"><img alt="" data-tech="${esc(t)}" data-custom="${esc(own.get(text(t).toLowerCase()))}"></span>${esc(t)}</li>`).join("");
+      return `<article class="card project rv"><div class="thumb">${img ? `<img src="${esc(img)}" alt="${esc(title)} screenshot" loading="lazy">` : `<b class="display">${esc(initials)}</b>`}</div>
+        <div class="body">${p.featured ? '<span class="badge">Featured</span>' : ""}<h3>${esc(title)}</h3>${p.description ? `<p class="desc">${esc(p.description)}</p><button type="button" class="more" aria-expanded="false" hidden>Read more</button>` : ""}
         ${tech ? `<ul class="chips">${tech}</ul>` : ""}${links ? `<div class="plinks">${links}</div>` : ""}</div></article>`;
     }).join("") : empty;
+    box.querySelectorAll("img[data-tech]").forEach((i) => loadLogo(i, i.dataset.tech, i.dataset.custom, () => i.parentElement.remove()));
+    box.querySelectorAll(".more").forEach((btn) => btn.addEventListener("click", () => {
+      const open = btn.previousElementSibling.classList.toggle("open");
+      btn.textContent = open ? "Show less" : "Read more";
+      btn.setAttribute("aria-expanded", open);
+    }));
+  }
+  // "Read more" appears only where the description is actually cut off
+  function checkDescriptions() {
+    document.querySelectorAll(".desc:not(.open)").forEach((d) => { d.nextElementSibling.hidden = d.scrollHeight <= d.clientHeight + 2; });
   }
   function renderAchievements(list) {
     $("achList").innerHTML = list.length ? list.map(({ data: a }) =>
@@ -314,15 +339,16 @@
     if (!saved) root.dataset.theme = s.default_theme === "dark" ? "dark" : "light";
 
     renderProfile(s); renderSections(s);
-    renderSkills(of("skill")); renderProjects(of("project")); renderAchievements(of("achievement")); renderJourney(of("journey"));
+    renderSkills(of("skill")); renderProjects(of("project"), of("skill")); renderAchievements(of("achievement")); renderJourney(of("journey"));
     if (!data) [document.querySelector(".hero"), ...Object.keys(SECTIONS).map($)].forEach((el) => { el.hidden = true; });
     $("previewPill").hidden = Store.live;
     // preview mode: refresh this tab when the admin panel saves something
     if (!Store.live) addEventListener("storage", (e) => { if (e.key === "pf_preview_v1") location.reload(); });
     if (Store.configError) console.warn(Store.configError);
     root.classList.remove("loading");
-    fitName(); addEventListener("resize", fitName);
-    if (document.fonts) document.fonts.ready.then(fitName);
+    const fit = () => { fitName(); checkDescriptions(); };
+    fit(); addEventListener("resize", fit);
+    if (document.fonts) document.fonts.ready.then(fit);
 
     chrome(); contactForm(); cursorGlow();
     if (s.show_particles !== false) particles();
